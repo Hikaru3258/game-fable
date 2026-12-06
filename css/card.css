@@ -1,0 +1,131 @@
+/* card.css — カードの見た目 (ドット絵の窓をカードに仕立てたもの)。寸法はすべて em (= カード幅の 1/10) で、--cw だけで拡縮する。
+   説明文は読みやすさを優先して通常の書体。縁・紋章・コストはドット絵の質感。 */
+.card {
+  --cw: 140px;
+  --elc: var(--el-n);
+  --frame: #8d93b8;
+  --frame-hi: #e8e4d8;
+  position: relative; flex: none; display: block;
+  width: var(--cw); height: calc(var(--cw) * 1.4);
+  font-size: calc(var(--cw) / 10);
+  padding: 0; border: 0; background: none; color: var(--text); text-align: center;
+  border-radius: 0.5em;
+  transition: transform 80ms steps(2), filter var(--dur-fast);
+}
+.card.el-fire { --elc: var(--el-fire); }
+.card.el-ice { --elc: var(--el-ice); }
+.card.el-storm { --elc: var(--el-storm); }
+.card.el-shadow { --elc: var(--el-shadow); }
+.card.rar-s { --frame: #6a6f94; --frame-hi: #b8b4c8; }
+.card.rar-c { --frame: #8d93b8; --frame-hi: #e8e4d8; }
+.card.rar-u { --frame: #4a7fd0; --frame-hi: #bfe2ff; }
+.card.rar-r { --frame: #c08a2a; --frame-hi: #fff0a8; }
+.card.rar-x { --frame: #8c1f33; --frame-hi: #e88a96; }
+.card:focus-visible { border-radius: 0.5em; }
+
+.card-body { position: absolute; inset: 0; border-radius: 0.5em; overflow: hidden;
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--elc) 46%, #141a5c) 0 9%, color-mix(in oklab, var(--elc) 28%, #141a5c) 9% 18%, transparent 18%),
+    linear-gradient(180deg, #232c7a 0 30%, #1c2468 30% 60%, #161d58 60% 85%, #11174a 85%);
+  border: 0.16em solid var(--frame-hi);
+  box-shadow: 0 0 0 0.12em var(--win-ink), inset 0 0 0 0.12em var(--frame), 0.25em 0.3em 0 rgba(0, 0, 0, 0.45); }
+/* 細かな格子 (布目の質感) */
+.card-body::before { content: ""; position: absolute; inset: 0; opacity: 0.18;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 0.3em); }
+/* レア: 光の帯が段々に流れる */
+.card.rar-r .card-body::after, .card.rar-u .card-body::after { content: ""; position: absolute; inset: -20%; background: linear-gradient(105deg, transparent 44%, rgba(255, 240, 190, 0.28) 44% 50%, transparent 50%); transform: translateX(-70%); animation: sheen 4.2s steps(14) infinite; pointer-events: none; }
+.card.rar-u .card-body::after { background: linear-gradient(105deg, transparent 46%, rgba(190, 230, 255, 0.16) 46% 50%, transparent 50%); animation-duration: 6.5s; }
+@keyframes sheen { 0%, 55% { transform: translateX(-70%); } 100% { transform: translateX(70%); } }
+
+.card-cost { position: absolute; z-index: 2; left: 0.25em; top: 0.25em; width: 2.3em; height: 2.3em; display: grid; place-items: center;
+  font-family: var(--font-num); font-weight: 900; line-height: 1; color: #fff;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--elc) 50%, #fff) 0 22%, var(--elc) 22% 60%, color-mix(in oklab, var(--elc) 55%, #000) 60%);
+  border: 0.14em solid var(--win-ink); border-radius: 0.35em; box-shadow: inset 0 0 0 0.1em rgba(255, 255, 255, 0.55);
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+  text-shadow: 0.08em 0.08em 0 #000, -0.06em 0 0 #000, 0 -0.06em 0 #000, 0.06em 0 0 #000; }
+.card-cost > span { font-size: 1.35em; }
+.card-cost.is-none { background: linear-gradient(180deg, #666 0 30%, #3a3a46 30%); }
+.card-cost.is-x > span { font-size: 1.4em; }
+/* 奥義: 金の縁と光る札 */
+.card.is-ult { --frame: #c08a2a; --frame-hi: #ffe39a; }
+.card.is-ult .card-body { border-width: 0.2em;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--elc) 50%, #3a2a10) 0 18%, transparent 18%), linear-gradient(180deg, #3a2a10 0 30%, #2a1c22 30% 65%, #180f22 65%);
+  animation: ultGlow 1.6s steps(2) infinite; }
+@keyframes ultGlow { 50% { filter: brightness(1.18); } }
+.card.is-ult .card-body::after { content: ""; position: absolute; inset: -20%; background: linear-gradient(105deg, transparent 44%, rgba(255, 236, 170, 0.36) 44% 52%, transparent 52%); transform: translateX(-70%); animation: sheen 2.6s steps(10) infinite; pointer-events: none; }
+.card.is-ult .card-name { border-color: #ffd36a; background: #3a2408; color: #fff1c0; }
+.card-ult { position: absolute; z-index: 3; right: -0.2em; top: 2.55em; padding: 0.1em 0.45em; font-size: 0.78em; font-weight: 900; letter-spacing: 0.1em; color: #2a1800; background: linear-gradient(180deg, #fff3c0 0 40%, #e0a83a 40%); border: 0.1em solid var(--win-ink); border-radius: 0.2em 0 0 0.2em; }
+.card--mini .card-ult { top: 2.4em; font-size: 0.9em; }
+.card-name { position: absolute; z-index: 1; left: 2.7em; right: 0.4em; top: 0.45em; height: 1.9em; display: flex; align-items: center; justify-content: center;
+  padding: 0 0.3em; white-space: nowrap; overflow: hidden;
+  font-weight: 800; letter-spacing: 0.02em; line-height: 1; text-shadow: 0.08em 0.08em 0 #000;
+  background: rgba(13, 11, 26, 0.75); border: 0.1em solid color-mix(in oklab, var(--frame-hi) 60%, transparent); border-radius: 0.2em; }
+.card-name > span { font-size: 0.98em; }
+.card-name.is-long > span { font-size: 0.8em; }
+.card-name.is-xlong > span { font-size: 0.68em; }
+.card.is-up .card-name { color: #9dffb8; }
+
+.card-art { position: absolute; left: 0.55em; right: 0.55em; top: 2.85em; height: 4.5em; display: grid; place-items: center; overflow: hidden; border-radius: 0.25em;
+  border: 0.12em solid var(--win-ink); box-shadow: inset 0 0 0 0.08em color-mix(in oklab, var(--frame-hi) 50%, transparent);
+  background:
+    repeating-conic-gradient(rgba(255, 255, 255, 0.05) 0 25%, transparent 0 50%) 0 0 / 0.4em 0.4em,
+    linear-gradient(180deg, color-mix(in oklab, var(--elc) 38%, #141a5c) 0 35%, color-mix(in oklab, var(--elc) 24%, #141a5c) 35% 70%, color-mix(in oklab, var(--elc) 12%, #0d0b1a) 70%); }
+.card-sigil { display: grid; place-items: center; line-height: 0; }
+.card-sigil canvas.px { width: 3.2em !important; height: 3.2em !important; filter: drop-shadow(0.12em 0.12em 0 rgba(0, 0, 0, 0.6)); }
+.card-glyph { position: absolute; right: 0.25em; bottom: 0.2em; line-height: 0; }
+.card-glyph canvas.px { width: 1.4em !important; height: 1.4em !important; }
+.card.type-skl .card-art { border-radius: 0.25em 0.25em 1.6em 1.6em; }
+.card.type-pow .card-art { border-radius: 2em 2em 0.25em 0.25em; }
+.card.type-status .card-art, .card.type-curse .card-art { filter: grayscale(0.7); }
+
+.card-type { position: absolute; z-index: 1; left: 0; right: 0; top: 6.9em; display: flex; justify-content: center; line-height: 1; }
+.card-type > span { padding: 0.18em 0.7em; white-space: nowrap; font-size: 0.66em; font-weight: 800; letter-spacing: 0.08em; line-height: 1.4; color: color-mix(in oklab, var(--elc) 50%, #fff);
+  background: var(--win-ink); border: 0.12em solid color-mix(in oklab, var(--elc) 70%, #333); border-radius: 0.2em; }
+.card-desc { position: absolute; left: 0.5em; right: 0.5em; top: 8.25em; bottom: 0.9em; display: flex; align-items: center; justify-content: center; overflow: hidden; text-align: center; color: #eef0ff; text-shadow: 0.06em 0.06em 0 #000; }
+.card-desc > span { display: block; font-size: 0.76em; line-height: 1.34; }
+.card-desc.is-long > span { font-size: 0.66em; line-height: 1.3; }
+.card-desc.is-xlong > span { font-size: 0.58em; line-height: 1.26; }
+.card-desc .kw { color: var(--gold); font-weight: 800; }
+.card-rar { position: absolute; z-index: 2; left: 50%; bottom: 0.2em; width: 0.7em; height: 0.7em; transform: translateX(-50%); background: var(--frame-hi); border: 0.1em solid var(--win-ink); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.card.rar-r .card-rar { width: 0.9em; height: 0.9em; }
+.card.rar-s .card-rar { opacity: 0.5; }
+
+/* 小型表示 (手札が詰まったとき): 説明を省き、紋章を大きく */
+.card--mini .card-desc { display: none; }
+.card--mini .card-art { height: auto; bottom: 1.9em; }
+.card--mini .card-type { top: auto; bottom: 0.4em; font-size: 1.12em; }
+.card--mini .card-rar { display: none; }
+.card--mini .card-name > span { font-size: 1.08em; }
+.card--mini .card-name.is-long > span { font-size: 0.92em; }
+.card--mini .card-name.is-xlong > span { font-size: 0.8em; }
+.card--mini .card-sigil canvas.px { width: 4em !important; height: 4em !important; }
+
+/* 操作できるカード */
+button.card:hover:not(:disabled) { filter: brightness(1.15); }
+.card.is-disabled, .card:disabled { filter: brightness(0.5) saturate(0.4); }
+.card-price { position: absolute; z-index: 3; left: 50%; bottom: -1.05em; transform: translateX(-50%); padding: 0.15em 0.8em; white-space: nowrap; font-family: var(--font-num); font-size: 0.92em; font-weight: 900; color: var(--gold); background: var(--win-ink); border: 0.12em solid var(--gold); border-radius: 0.2em; }
+.card-price.is-short { color: var(--danger); border-color: var(--danger); }
+
+/* カードの一覧グリッド */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--gcw, 132px), 1fr)); gap: var(--sp-4) var(--sp-3); justify-items: center; }
+.card-grid .card { --cw: var(--gcw, 132px); }
+.card-grid button.card:hover:not(:disabled) { transform: translateY(-6px); z-index: 2; }
+.card-grid .card.is-picked { transform: translateY(-6px); }
+.card.is-picked .card-body { border-color: var(--gold); box-shadow: 0 0 0 0.16em var(--gold), 0 0 0 0.3em var(--win-ink); }
+.card-row { display: flex; flex-wrap: wrap; gap: var(--sp-5) var(--sp-4); justify-content: center; }
+.card-row .card { --cw: clamp(100px, 28vw, 190px); }
+.card-row button.card:hover:not(:disabled) { transform: translateY(-8px); }
+button.card:active:not(:disabled) { transform: translateY(-2px) !important; filter: brightness(0.95); }
+@media (max-width: 420px) { .card-grid { --gcw: 132px; gap: var(--sp-3) var(--sp-2); } }
+
+/* プレビュー (手札の拡大表示) */
+#card-preview { position: fixed; z-index: 30; pointer-events: none; display: flex; align-items: flex-end; gap: var(--sp-2); animation: previewIn 120ms steps(3); filter: drop-shadow(4px 6px 0 rgba(0, 0, 0, 0.55)); }
+@keyframes previewIn { from { opacity: 0; transform: translateY(8px); } }
+.preview-kw { display: grid; gap: var(--sp-1); width: 190px; padding: var(--sp-2) var(--sp-3); font-size: var(--text-xs); line-height: 1.45; color: var(--text-dim); background: var(--win-bg); border: 2px solid var(--win-edge); border-radius: var(--r-md); box-shadow: var(--win-frame); }
+.preview-kw b { color: var(--gold); }
+#card-preview.is-side { flex-direction: column; align-items: stretch; }
+#card-preview.is-side .preview-kw { width: auto; order: -1; }
+#card-preview:not(.is-side) .preview-kw { display: none; }
+
+.card-cost.is-cheap { color: #5fd68a; }
+.card-mx { position: absolute; z-index: 2; right: 6px; bottom: 4px; padding: 0 3px; font-size: 10px; font-weight: 800; color: #ffd84a; background: rgba(13, 11, 26, 0.85); border: 1px solid #a8712a; border-radius: 2px; line-height: 1.4; }

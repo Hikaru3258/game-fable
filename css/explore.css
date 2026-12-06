@@ -1,0 +1,187 @@
+/* explore.css — 探索画面: ゲーム画面 (整数倍で拡大する canvas)、十字ボタン・A/B ボタン、
+   右上の道具ボタン、コマンドウィンドウ、図鑑・レリック一覧。 */
+:root {
+  --ex-void: #05040b;
+  --ex-win-top: #2a3a9c;
+  --ex-win-bot: #141a5c;
+  --ex-win-edge: #f2efe6;
+  --ex-win-ink: #0d0b1a;
+  --ex-win-shade: #0a0d33;
+  --ex-rivet: #f2c14e;
+  --ex-pad-body: #1c1a2e;
+  --ex-pad-hi: #3a3756;
+  --ex-pad-lo: #0b0a14;
+  --ex-pad-arm: #2b2944;
+  --ex-pad-arm-on: #4a4672;
+  --ex-a: #c8404a;
+  --ex-a-hi: #ff8a8a;
+  --ex-a-lo: #6a1424;
+  --ex-b: #3a58b8;
+  --ex-b-hi: #8aa8ff;
+  --ex-b-lo: #172660;
+  --ex-btn-size: 64px;
+  --ex-dpad-size: 148px;
+  --ex-pad-h: 184px;
+  --ex-font-pixel: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+  --ex-dur-press: 70ms;
+}
+
+/* 探索中は上部の HUD を使わない (状態はゲーム画面内のウィンドウに出す) */
+body[data-view="explore"] #hud { display: none; }
+body[data-view="explore"] #main { overflow: hidden; }
+body[data-view="explore"] #bg { display: none; }
+body[data-view="explore"] { background: var(--ex-void); }
+
+.ex {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  background: var(--ex-void);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  touch-action: none;
+}
+.ex-stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden;
+  padding-top: env(safe-area-inset-top); }
+.ex-world, .ex-ui { position: absolute; image-rendering: pixelated; image-rendering: crisp-edges; }
+.ex-world { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 18px 60px rgba(0, 0, 0, 0.6); }
+.ex-ui { pointer-events: auto; }
+
+/* ---------- 右上の道具ボタン (地図・メニュー) ---------- */
+.ex-tools { position: absolute; top: max(6px, env(safe-area-inset-top)); right: max(6px, calc((100% - var(--ex-view-w, 100%)) / 2 + 6px));
+  display: flex; gap: 6px; z-index: 2; }
+.ex-tool {
+  position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-width: 48px; min-height: 48px; padding: 4px 6px;
+  color: var(--ex-win-edge); font: 700 11px/1 var(--ex-font-pixel); letter-spacing: 0.08em;
+  background: linear-gradient(180deg, var(--ex-win-top), var(--ex-win-bot));
+  border: 2px solid var(--ex-win-edge); border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--ex-win-ink), inset 0 0 0 1px var(--ex-win-shade), 2px 3px 0 rgba(0, 0, 0, 0.45);
+  transition: transform var(--ex-dur-press) steps(2), box-shadow var(--ex-dur-press) steps(2);
+}
+.ex-tool:hover { border-color: var(--ex-rivet); }
+.ex-tool:active, .ex-tool[aria-pressed="true"] { transform: translate(1px, 2px); box-shadow: 0 0 0 1px var(--ex-win-ink), inset 0 0 0 1px var(--ex-win-shade), 0 0 0 rgba(0, 0, 0, 0.45); }
+.ex-tool[aria-pressed="true"] { border-color: var(--ex-rivet); color: var(--ex-rivet); }
+.ex-tool:focus-visible { outline: 2px solid var(--ex-rivet); outline-offset: 2px; box-shadow: none; }
+.ex-tool-ico { width: 18px; height: 14px; background: currentColor; }
+.ex-tool-ico--map { clip-path: polygon(0 10%, 33% 0, 66% 12%, 100% 0, 100% 90%, 66% 100%, 33% 88%, 0 100%); }
+.ex-tool-ico--menu { clip-path: polygon(0 0, 100% 0, 100% 22%, 0 22%, 0 39%, 100% 39%, 100% 61%, 0 61%, 0 78%, 100% 78%, 100% 100%, 0 100%); }
+.ex-tool-label { font-size: 10px; }
+
+/* ---------- コマンドウィンドウ ---------- */
+.ex-menu { position: absolute; z-index: 3; top: calc(max(6px, env(safe-area-inset-top)) + 58px);
+  right: max(6px, calc((100% - var(--ex-view-w, 100%)) / 2 + 6px));
+  min-width: 156px; padding: 10px 8px;
+  background: linear-gradient(180deg, var(--ex-win-top), var(--ex-win-bot));
+  border: 3px solid var(--ex-win-edge); border-radius: 5px;
+  box-shadow: 0 0 0 2px var(--ex-win-ink), inset 0 0 0 1px var(--ex-win-shade), 4px 6px 0 rgba(0, 0, 0, 0.45);
+  animation: exMenuIn 120ms steps(3); }
+.ex-menu::before, .ex-menu::after { content: ""; position: absolute; width: 4px; height: 4px; background: var(--ex-rivet); top: -3px; }
+.ex-menu::before { left: -3px; }
+.ex-menu::after { right: -3px; }
+@keyframes exMenuIn { from { opacity: 0; transform: translateY(-6px); } }
+.ex-menu-list { display: grid; gap: 2px; }
+.ex-menu-item {
+  display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; padding: 0 10px 0 6px;
+  background: none; border: 0; color: var(--ex-win-edge); text-align: left;
+  font: 700 16px/1 var(--ex-font-pixel); letter-spacing: 0.12em; text-shadow: 1px 1px 0 var(--ex-win-shade);
+}
+.ex-menu-cursor { width: 10px; height: 12px; flex: none; }
+.ex-menu-item:hover .ex-menu-cursor, .ex-menu-item:focus-visible .ex-menu-cursor, .ex-menu-item:focus .ex-menu-cursor {
+  background: var(--ex-win-edge); clip-path: polygon(0 0, 100% 50%, 0 100%);
+  animation: exCursor 0.6s steps(2) infinite; }
+.ex-menu-item:hover, .ex-menu-item:focus { color: #fff; outline: none; box-shadow: none; }
+.ex-menu-item:active { transform: translateX(2px); }
+@keyframes exCursor { 50% { transform: translateX(2px); } }
+
+/* ---------- 下部: 十字ボタンと A/B ---------- */
+.ex-pad { display: none; flex: none; height: var(--ex-pad-h);
+  align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px max(18px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-right));
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 30%),
+    repeating-linear-gradient(90deg, transparent 0 3px, rgba(255, 255, 255, 0.015) 3px 4px),
+    var(--ex-pad-body);
+  border-top: 2px solid var(--ex-pad-hi); box-shadow: 0 -1px 0 var(--ex-pad-lo); }
+@media (hover: none), (pointer: coarse), (max-width: 719px) {
+  .ex-pad { display: flex; }
+  .ex-keys { display: none !important; }
+}
+
+.ex-dpad { position: relative; width: var(--ex-dpad-size); height: var(--ex-dpad-size); flex: none; touch-action: none; }
+.ex-dpad::before { /* 十字の土台 (くぼみ) */
+  content: ""; position: absolute; inset: -6px; border-radius: 50%;
+  background: radial-gradient(circle, var(--ex-pad-lo) 0 62%, transparent 63%); opacity: 0.85; }
+.ex-dpad-arm { position: absolute; width: 33.4%; height: 33.4%; background: var(--ex-pad-arm);
+  box-shadow: inset 2px 2px 0 var(--ex-pad-hi), inset -2px -2px 0 var(--ex-pad-lo), 0 0 0 2px var(--ex-win-ink);
+  transition: background var(--ex-dur-press) steps(2), transform var(--ex-dur-press) steps(2); }
+.ex-dpad-arm::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 9px; margin: -4px 0 0 -6px;
+  background: var(--ex-pad-hi); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.ex-dpad-arm--up { left: 33.3%; top: 0; border-radius: 6px 6px 0 0; }
+.ex-dpad-arm--down { left: 33.3%; bottom: 0; border-radius: 0 0 6px 6px; }
+.ex-dpad-arm--down::after { transform: rotate(180deg); }
+.ex-dpad-arm--left { top: 33.3%; left: 0; border-radius: 6px 0 0 6px; }
+.ex-dpad-arm--left::after { transform: rotate(-90deg); }
+.ex-dpad-arm--right { top: 33.3%; right: 0; border-radius: 0 6px 6px 0; }
+.ex-dpad-arm--right::after { transform: rotate(90deg); }
+.ex-dpad-hub { position: absolute; left: 33.3%; top: 33.3%; width: 33.4%; height: 33.4%; background: var(--ex-pad-arm);
+  box-shadow: inset 0 0 0 2px var(--ex-pad-arm); }
+.ex-dpad-hub::after { content: ""; position: absolute; inset: 30%; border-radius: 50%; background: var(--ex-pad-lo); box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.5); }
+.ex-dpad-arm.is-on { background: var(--ex-pad-arm-on); box-shadow: inset -2px -2px 0 var(--ex-pad-hi), inset 2px 2px 0 var(--ex-pad-lo), 0 0 0 2px var(--ex-win-ink); }
+.ex-dpad-arm.is-on::after { background: var(--ex-rivet); }
+.ex-dpad-arm--up.is-on { transform: translateY(1px); }
+.ex-dpad-arm--down.is-on { transform: translateY(-1px); }
+.ex-dpad-arm--left.is-on { transform: translateX(1px); }
+.ex-dpad-arm--right.is-on { transform: translateX(-1px); }
+
+.ex-ab { position: relative; display: flex; align-items: center; gap: 14px; height: var(--ex-dpad-size); padding-bottom: 8px; }
+.ex-ab::before { content: ""; position: absolute; left: -10px; right: -10px; top: 50%; height: 78px; margin-top: -39px;
+  border-radius: 40px; background: var(--ex-pad-lo); opacity: 0.7; transform: rotate(-18deg); }
+.ex-btn { position: relative; width: var(--ex-btn-size); height: var(--ex-btn-size); border-radius: 50%; flex: none;
+  border: 0; color: rgba(255, 255, 255, 0.92); font: 800 22px/1 var(--ex-font-pixel); text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
+  box-shadow: inset 3px 3px 0 var(--hi), inset -3px -4px 0 var(--lo), 0 0 0 2px var(--ex-win-ink), 0 4px 0 2px var(--ex-win-ink);
+  background: radial-gradient(circle at 35% 30%, var(--hi) 0 10%, var(--base) 34%);
+  transition: transform var(--ex-dur-press) steps(2), box-shadow var(--ex-dur-press) steps(2); touch-action: none; }
+.ex-btn--a { --base: var(--ex-a); --hi: var(--ex-a-hi); --lo: var(--ex-a-lo); transform: translateY(-14px); }
+.ex-btn--b { --base: var(--ex-b); --hi: var(--ex-b-hi); --lo: var(--ex-b-lo); transform: translateY(14px); }
+.ex-btn.is-on { box-shadow: inset -2px -2px 0 var(--hi), inset 3px 4px 0 var(--lo), 0 0 0 2px var(--ex-win-ink), 0 1px 0 2px var(--ex-win-ink); filter: brightness(0.92); }
+.ex-btn--a.is-on { transform: translateY(-11px); }
+.ex-btn--b.is-on { transform: translateY(17px); }
+.ex-btn:focus-visible { outline: 2px solid var(--ex-rivet); outline-offset: 3px; box-shadow: inset 3px 3px 0 var(--hi), inset -3px -4px 0 var(--lo), 0 0 0 2px var(--ex-win-ink); }
+
+/* PC: 操作の案内 */
+.ex-keys { flex: none; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 4px;
+  margin: 0; padding: 6px 12px 10px; color: var(--text-faint); font-size: var(--text-xs); letter-spacing: 0.06em; }
+.ex-keys kbd { display: inline-block; min-width: 1.8em; padding: 1px 5px; margin-right: 2px; text-align: center;
+  color: var(--ex-win-edge); font: 700 11px/1.5 var(--font-num);
+  background: linear-gradient(180deg, var(--ex-win-top), var(--ex-win-bot)); border: 1px solid var(--ex-win-edge); border-radius: 3px;
+  box-shadow: 0 2px 0 var(--ex-win-ink); }
+
+/* 小さい画面: 十字ボタンを少し詰める */
+@media (max-width: 359px) {
+  :root { --ex-dpad-size: 132px; --ex-btn-size: 58px; --ex-pad-h: 170px; }
+}
+@media (max-height: 640px) and (max-width: 719px) {
+  :root { --ex-dpad-size: 124px; --ex-btn-size: 56px; --ex-pad-h: 150px; }
+}
+
+/* ---------- 図鑑・レリック一覧 (モーダルの中身) ---------- */
+.ex-list { display: grid; gap: 8px; }
+.ex-list-row { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center;
+  padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px;
+  background: linear-gradient(180deg, rgba(42, 58, 156, 0.28), rgba(20, 26, 92, 0.28)); }
+.ex-list-row b { display: block; color: var(--ex-win-edge); letter-spacing: 0.06em; }
+.ex-list-row p { color: var(--text-dim); font-size: var(--text-sm); }
+.ex-list-ico { display: grid; place-items: center; width: 44px; height: 44px; font-size: 28px; color: var(--gold); }
+.ex-list-ico--enemy { color: var(--text); }
+.ex-list-ico--enemy svg { width: 44px; height: 44px; }
+.ex-aff { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 2px; font-size: var(--text-sm); }
+.ex-aff-label { min-width: 2.6em; font-weight: 700; color: var(--text-faint); }
+.ex-aff.is-weak .ex-aff-label { color: var(--heal); }
+.ex-aff.is-res .ex-aff-label { color: var(--danger); }
+.ex-aff-el { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; }
+.ex-aff-q { display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; border: 1px dashed var(--line-strong); border-radius: 3px; color: var(--text-dim); font-weight: 700; }
+.ex-aff-none { color: var(--text-faint); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ex-menu { animation: none; }
+  .ex-menu-item .ex-menu-cursor { animation: none !important; }
+}

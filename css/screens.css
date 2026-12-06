@@ -1,0 +1,141 @@
+/* screens.css — タイトル・主人公選び・報酬 (戦闘後 / 宝箱)・行商人・祭壇・カード選択・踏破 / 全滅 */
+
+/* ---------- タイトル ---------- */
+.title { min-height: 100%; display: grid; gap: var(--sp-5); align-content: center; justify-items: center; text-align: center; padding-top: var(--sp-5); }
+.title-logo { display: grid; justify-items: center; gap: var(--sp-2); }
+.title-heroes { display: flex; gap: var(--sp-3); align-items: flex-end; margin-bottom: var(--sp-2); }
+.title-hero { line-height: 0; animation: idleBob 1.1s steps(2, jump-none) infinite; animation-delay: calc(var(--i) * -0.27s); --px: 1; }
+.title-hero canvas.px { filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.55)); }
+@keyframes idleBob { 0% { transform: translateY(0); } 100% { transform: translateY(calc(var(--px, 2) * -2px)); } }
+.title-name { display: grid; justify-items: center; gap: 10px; line-height: 0; }
+.title-name canvas.px:first-of-type { animation: logoShine 3.2s steps(2) infinite; }
+@keyframes logoShine { 90% { filter: brightness(1); } 95% { filter: brightness(1.5); } }
+.title-sub { line-height: 0; margin-top: var(--sp-2); }
+.title-copy { max-width: 32em; font-size: var(--text-sm); color: var(--text-dim); text-shadow: 1px 1px 0 #000; }
+.title-menu { display: grid; gap: 2px; width: min(340px, 100%); padding: var(--sp-2); }
+.title-menu .cmd { min-height: 48px; }
+.title-foot { display: grid; gap: var(--sp-2); justify-items: center; width: min(420px, 100%); }
+.title-hint { font-size: var(--text-xs); color: var(--text-faint); }
+.title-records { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; width: 100%; }
+.title-records > div { padding: var(--sp-1); text-align: center; background: rgba(13, 11, 26, 0.75); border: 1px solid var(--line); border-radius: 2px; }
+.title-records dt { font-size: 10px; letter-spacing: 0.1em; color: var(--text-faint); }
+.title-records dd { font-size: var(--text-lg); font-weight: 800; color: var(--gold); text-shadow: 1px 1px 0 #000; }
+
+/* ---------- 主人公選び ---------- */
+.setup { display: grid; gap: var(--sp-4); max-width: 920px; }
+.el-pillars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-2); }
+.el-pillar { position: relative; min-height: 124px; display: grid; justify-items: center; align-content: end; gap: 4px; padding: var(--sp-3) 2px var(--sp-2); color: var(--text);
+  background: linear-gradient(180deg, transparent 0 55%, color-mix(in oklab, var(--c) 30%, #141a5c) 55%), var(--win-bg);
+  border: 2px solid var(--win-edge-dim); border-radius: var(--r-md); box-shadow: 0 0 0 2px var(--win-ink), 0 3px 0 2px var(--win-ink); transition: transform 80ms steps(2), border-color var(--dur-fast); }
+.el-pillar:hover { border-color: var(--win-edge); transform: translateY(-3px); }
+.el-pillar:active { transform: translateY(2px); }
+.el-pillar[aria-checked="true"] { border-color: var(--c); box-shadow: 0 0 0 2px var(--win-ink), 0 0 0 5px var(--c), 0 3px 0 5px var(--win-ink); transform: translateY(-4px); }
+.el-pillar[aria-checked="true"]::before { content: ""; position: absolute; top: 6px; left: 50%; margin-left: -7px; border: 7px solid transparent; border-top: 9px solid var(--win-edge); border-bottom: 0; animation: cursorBob 0.5s steps(2) infinite; }
+@keyframes cursorBob { 50% { transform: translateY(3px); } }
+.el-pillar-hero { line-height: 0; }
+.el-pillar[aria-checked="true"] .el-pillar-hero { animation: idleBob 0.6s steps(2, jump-none) infinite; }
+.el-pillar-name { display: inline-flex; align-items: center; gap: 4px; line-height: 0; }
+.el-pillar-tag { font-size: 10.5px; color: var(--text-dim); line-height: 1.3; }
+.setup-detail { display: flex; gap: var(--sp-4); align-items: center; padding: var(--sp-3) var(--sp-4); border-left: 6px solid var(--c); }
+.setup-detail .card { --cw: clamp(104px, 26vw, 150px); }
+.setup-detail-text { display: grid; gap: var(--sp-2); font-size: var(--text-sm); color: var(--text-dim); min-width: 0; text-shadow: 1px 1px 0 #000; }
+.setup-tag { display: flex; align-items: center; gap: var(--sp-2); line-height: 0; }
+.setup-line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.setup-line b { color: var(--text); }
+.setup-opts { display: grid; gap: 0 var(--sp-5); padding: var(--sp-3) var(--sp-4) 0; }
+@media (max-width: 479.98px) { .setup-detail { flex-direction: column; align-items: stretch; } .setup-detail .card { align-self: center; } }
+@media (min-width: 720px) { .setup-opts { grid-template-columns: 1fr 1fr; } .el-pillar { min-height: 170px; } }
+
+/* ---------- 共通: 見出し・レリック板 ---------- */
+.screen-head { margin-bottom: var(--sp-4); }
+.screen-foot { margin-top: var(--sp-5); }
+.choice-title { margin: var(--sp-5) 0 var(--sp-3); display: flex; align-items: center; gap: var(--sp-3); line-height: 0; }
+.choice-title::after { content: ""; flex: 1; height: 2px; background: repeating-linear-gradient(90deg, var(--gold) 0 4px, transparent 4px 8px); opacity: 0.6; }
+.relic-choices { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
+.relic-plate { display: flex; align-items: center; gap: var(--sp-3); width: 100%; min-height: 64px; padding: var(--sp-2) var(--sp-3); text-align: left; color: var(--text);
+  background: var(--win-bg); border: 2px solid var(--win-edge-dim); border-radius: var(--r-md); box-shadow: 0 0 0 2px var(--win-ink); text-shadow: 1px 1px 0 #000; }
+button.relic-plate { box-shadow: 0 0 0 2px var(--win-ink), 0 3px 0 2px var(--win-ink); transition: transform 60ms steps(2), border-color var(--dur-fast), filter var(--dur-fast); }
+button.relic-plate:hover:not(:disabled) { border-color: var(--win-edge); filter: brightness(1.15); }
+button.relic-plate:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 2px var(--win-ink); }
+button.relic-plate:focus-visible { border-color: var(--gold); }
+button.relic-plate:disabled { opacity: 0.45; filter: saturate(0.3); }
+.relic-plate-ico { flex: none; width: 46px; height: 46px; display: grid; place-items: center; line-height: 0; background: rgba(13, 11, 26, 0.7); border: 2px solid var(--gold-dk); border-radius: var(--r-sm); }
+.relic-plate-ico canvas.px { width: 32px !important; height: 32px !important; }
+.relic-plate-text { flex: 1; min-width: 0; display: grid; }
+.relic-plate-name { font-weight: 800; letter-spacing: 0.06em; }
+.relic-plate-desc { font-size: var(--text-sm); color: var(--text-dim); line-height: 1.4; }
+.relic-plate-tag { flex: none; padding: 2px 10px; font-size: var(--text-sm); font-weight: 900; color: var(--gold); background: var(--win-ink); border: 2px solid var(--gold); border-radius: 2px; white-space: nowrap; }
+.relic-plate-tag.is-short { color: var(--danger); border-color: var(--danger); }
+
+/* ---------- 報酬 ---------- */
+.reward { max-width: 860px; }
+.loot { display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); }
+.loot li { display: flex; align-items: center; gap: 8px; }
+.loot-gold { font-size: var(--text-lg); color: var(--gold); font-weight: 800; text-shadow: 1px 1px 0 #000; }
+.loot-exp { color: var(--text-dim); }
+.loot-exp .num { color: var(--gold); font-weight: 800; }
+.loot-lvup { color: #fff; font-weight: 800; animation: lvUp 0.9s steps(6) both; }
+@keyframes lvUp { 0% { transform: scale(1.6); filter: brightness(3); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(1); filter: brightness(1); } }
+@media (prefers-reduced-motion: reduce) { .loot-lvup { animation: none; } }
+.loot-heal { font-size: var(--text-lg); color: var(--heal); font-weight: 800; text-shadow: 1px 1px 0 #000; }
+.reward .card-row { gap: var(--sp-4) clamp(8px, 3vw, 32px); padding-top: var(--sp-2); }
+.reward.is-chest .screen-head { text-align: center; }
+.reward.is-chest .screen-title, .reward.is-chest .screen-kicker { display: flex; justify-content: center; }
+
+/* ---------- 行商人 ---------- */
+.shop { max-width: 980px; }
+.shop-head { display: flex; align-items: flex-end; gap: var(--sp-3); }
+.shop-keeper { flex: none; line-height: 0; transform: scaleX(-1); animation: idleBob 1.1s steps(2, jump-none) infinite; --px: 1; }
+.shop-talk { flex: 1; min-width: 0; padding: var(--sp-3) var(--sp-4); }
+.shop-talk .screen-head { margin-bottom: var(--sp-2); }
+.shop-line { font-size: var(--text-sm); text-shadow: 1px 1px 0 #000; }
+.shop-purse { display: flex; align-items: center; gap: 6px; margin-top: var(--sp-2); color: var(--gold); font-weight: 800; }
+.shop-cards { gap: var(--sp-6) clamp(8px, 2.4vw, 24px); padding: var(--sp-2) 0 var(--sp-4); }
+.shop-cards .card { --cw: clamp(92px, 17vw, 160px); }
+.shop-sold { width: clamp(92px, 17vw, 160px); aspect-ratio: 5 / 7; display: grid; place-items: center; border: 2px dashed var(--line-strong); border-radius: var(--r-md); background: rgba(13, 11, 26, 0.5); }
+.relic-plate.is-sold { text-decoration: line-through; }
+@media (max-width: 480px) { .shop-cards .card, .shop-sold { --cw: clamp(88px, 28vw, 120px); width: var(--cw); } }
+
+/* ---------- 祭壇 ---------- */
+.event { max-width: 880px; display: grid; gap: var(--sp-4); }
+.event-tableau { position: relative; height: clamp(130px, 26vh, 220px); display: grid; place-items: center; overflow: hidden;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 2px, transparent 2px 8px), linear-gradient(180deg, #0d0b1a 0 60%, color-mix(in oklab, var(--ec) 25%, #141a5c) 60%); }
+.event-altar { position: absolute; left: 50%; bottom: 10%; width: 120px; height: 36px; margin-left: -60px; background: linear-gradient(180deg, #8d93b8 0 6px, #5a5f8c 6px 14px, #3b3a63 14px); border: 2px solid var(--win-ink); clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%); }
+.event-art { position: relative; line-height: 0; margin-bottom: 24px; animation: idleBob 1.4s steps(2, jump-none) infinite; --px: 2; filter: drop-shadow(0 0 0 var(--ec)) drop-shadow(4px 4px 0 rgba(0, 0, 0, 0.5)); }
+.event-body { padding: var(--sp-4); }
+.event-text { font-size: var(--text-base); line-height: 1.9; letter-spacing: 0.04em; margin-bottom: var(--sp-4); text-shadow: 1px 1px 0 #000; }
+.event-opts { display: grid; gap: var(--sp-1); }
+.event-opt.cmd { display: grid; justify-items: start; gap: 0; min-height: 56px; border: 2px solid transparent; }
+.event-opt.cmd:hover:not(:disabled) { border-color: rgba(242, 239, 230, 0.4); }
+.event-opt-label { font-weight: 800; }
+.event-opt-fx { font-size: var(--text-sm); color: var(--text-dim); font-weight: 400; }
+.event-chosen { color: var(--gold); font-weight: 800; margin-bottom: var(--sp-2); }
+.event-lines { display: grid; gap: var(--sp-1); padding: var(--sp-3) var(--sp-4); border: 2px solid rgba(242, 239, 230, 0.3); border-radius: var(--r-sm); background: rgba(13, 11, 26, 0.5); }
+@media (min-width: 900px) { .event { grid-template-columns: 300px 1fr; align-items: start; } .event-tableau { height: 380px; } }
+
+/* ---------- カード選択 / 確認ダイアログ ---------- */
+.pick-cancel { justify-content: flex-start; margin-bottom: var(--sp-4); }
+.card-dialog { display: grid; gap: var(--sp-4); justify-items: center; }
+.card-dialog-cards { display: flex; align-items: center; justify-content: center; gap: var(--sp-2); padding-top: var(--sp-2); }
+.card-dialog-arrow { display: grid; line-height: 0; }
+.card-dialog-note { color: var(--danger); font-size: var(--text-sm); }
+.card-dialog-kw { width: 100%; font-size: var(--text-sm); color: var(--text-dim); }
+
+/* ---------- 踏破 / 全滅 ---------- */
+.end { max-width: 980px; text-align: center; display: grid; justify-items: center; gap: var(--sp-2); }
+.end-crest { line-height: 0; margin-bottom: var(--sp-2); }
+.end--win .end-crest { animation: idleBob 0.8s steps(2, jump-none) infinite; --px: 2; }
+.end--lose .end-crest { transform: rotate(-90deg) translateX(-20px); opacity: 0.85; }
+.end-title { line-height: 0; margin: var(--sp-2) 0; }
+.end--lose .end-title { animation: fadeIn 1.2s steps(6); }
+.end-choices { display: grid; gap: var(--sp-3); width: min(440px, 100%); padding: var(--sp-4); margin-top: var(--sp-3); }
+.btn--retry { animation: blink 1.4s steps(2) infinite; }
+.btn--retry:hover, .btn--retry:focus-visible { animation: none; }
+@keyframes blink { 50% { filter: brightness(1.25); } }
+.end-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 2px; width: 100%; margin: var(--sp-4) 0; padding: var(--sp-2); }
+.end-stat { padding: var(--sp-2) var(--sp-1); min-width: 0; background: rgba(13, 11, 26, 0.45); border-radius: 2px; }
+.end-stat dt { font-size: 10.5px; letter-spacing: 0.1em; color: var(--text-faint); }
+.end-stat dd { font-size: var(--text-lg); font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 1px 1px 0 #000; }
+.end-relics { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); }
+.end .choice-title, .end .card-grid { width: 100%; }
+.shop-purse .num { white-space: nowrap; }
